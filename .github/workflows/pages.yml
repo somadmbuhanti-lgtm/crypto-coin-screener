@@ -1,4 +1,4 @@
-name: Deploy KriptoScan to GitHub Pages
+name: Deploy Binance Spot Screener to GitHub Pages
 
 on:
   push:

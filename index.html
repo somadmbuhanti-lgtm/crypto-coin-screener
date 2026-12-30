@@ -3,483 +3,962 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KriptoScan — Crypto Coin Screener &amp; Technical Scanner</title>
-  <meta
-    name="description"
-    content="Aplikasi screening koin crypto gratis dengan data pasar real-time CoinGecko dan Binance Public Data, indikator teknikal RSI (14), EMA 20/50, MACD, Bollinger Bands, Volume Spike, serta konversi USD/IDR."
-  />
-  <meta property="og:title" content="KriptoScan — Crypto Coin Screener &amp; Technical Scanner" />
-  <meta
-    property="og:description"
-    content="Screen 150+ aset kripto secara real-time dengan filter RSI, EMA, MACD, Volume Spike, strategi preset, grafik candlestick, dan dukungan USD/IDR."
-  />
-  <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f14'/%3E%3Cpath d='M7 21l6-7 4 4 8-9' fill='none' stroke='%2310b981' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='9' r='2.5' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <title>Binance Spot Screener — Pair USDT Real-Time</title>
+  <meta name="description" content="Screener koin kripto khusus Binance Spot (pair USDT) real-time: harga, volume 24j, high/low, RSI 14, EMA 20/50, Volume Spike, dan preset cepat tanpa API Key." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121821'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='14' fill='%23f0b90b'%3EBS%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #121821;
+      --surface-2: #17202c;
+      --surface-hover: #1c2736;
+      --border: #232f3e;
+      --border-strong: #324256;
+      --text: #e8edf3;
+      --text-muted: #8b9bb0;
+      --text-dim: #637388;
+      --accent: #f0b90b;
+      --accent-soft: rgba(240, 185, 11, 0.14);
+      --green: #0ecb81;
+      --green-soft: rgba(14, 203, 129, 0.14);
+      --red: #f6465d;
+      --red-soft: rgba(246, 70, 93, 0.14);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --radius: 10px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f0f3f7;
+      --surface-hover: #e8edf4;
+      --border: #dde3ec;
+      --border-strong: #c4cfdd;
+      --text: #131a24;
+      --text-muted: #556377;
+      --text-dim: #7b889a;
+      --accent: #d99b00;
+      --accent-soft: rgba(217, 155, 0, 0.12);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.12);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.12);
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 18px 36px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(240, 185, 11, 0.35);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .spot-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+    .dot.live { background: var(--green); }
+    .dot.loading { background: var(--accent); animation: pulse 1.1s infinite; }
+    .dot.error { background: var(--red); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Controls & Buttons */
+    button, select, input {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #11161d;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: #f5c633;
+      border-color: #f5c633;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover { color: var(--text); }
+
+    /* Presets */
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      height: 31px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .preset-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Filter Panel */
+    .filters-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.5fr) repeat(5, minmax(125px, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .input, .select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+    }
+
+    .filters-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-label input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .scan-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scan-progress {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Summary bar */
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .summary-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .summary-stats strong {
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+
+    /* Alert banner */
+    .alert {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      background: var(--red-soft);
+      border: 1px solid rgba(246, 70, 93, 0.35);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .alert.visible { display: flex; }
+
+    /* Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: right;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    thead th:first-child,
+    thead th:nth-child(2) {
+      text-align: left;
+    }
+
+    thead th:hover { color: var(--text); }
+    thead th.sorted { color: var(--accent); }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-hover); }
+
+    td {
+      padding: 10px 12px;
+      text-align: right;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    td:first-child,
+    td:nth-child(2) {
+      text-align: left;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rank-cell {
+      width: 44px;
+      color: var(--text-dim);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .pair-cell {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .coin-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .pair-name {
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .pair-quote {
+      color: var(--text-dim);
+      font-weight: 400;
+      font-size: 12px;
+    }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .muted { color: var(--text-muted); }
+
+    .pct-pill {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .pct-pill.pos { background: var(--green-soft); color: var(--green); }
+    .pct-pill.neg { background: var(--red-soft); color: var(--red); }
+
+    .range-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      min-width: 145px;
+    }
+
+    .range-labels {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .range-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .range-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+    .badge-bull { background: var(--green-soft); color: var(--green); }
+    .badge-bear { background: var(--red-soft); color: var(--red); }
+    .badge-mid { background: var(--blue-soft); color: var(--blue); }
+    .badge-warn { background: var(--accent-soft); color: var(--accent); }
+    .badge-none { color: var(--text-dim); font-family: var(--font-mono); font-size: 12px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 38px 16px;
+      color: var(--text-muted);
+    }
+
+    /* Pagination / Show more */
+    .table-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 4px 0;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    /* Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .modal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-title h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .tf-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .tf-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tf-btn.active {
+      background: var(--accent);
+      color: #11161d;
+    }
+
+    .chart-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 3px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    canvas#candleCanvas {
+      width: 100%;
+      height: 260px;
+      display: block;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .metric-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footnote {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    @media (max-width: 1020px) {
+      .filters-grid {
+        grid-template-columns: repeat(3, minmax(140px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app { padding: 12px 10px 28px; }
+      .filters-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .filters-grid .field:first-child {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
+  <div class="app">
+    <header class="topbar">
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M4 17l5.5-6.5 3.5 3.5L20 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="20" cy="6" r="2" fill="var(--accent)" />
-          </svg>
-        </div>
+        <div class="brand-mark" aria-hidden="true">BS</div>
         <div>
-          <h1 class="brand-name" id="brand-title">KriptoScan</h1>
-          <p class="brand-sub" id="brand-subtitle">Screener Teknikal &amp; Pasar Kripto</p>
+          <h1>
+            Binance Spot Screener
+            <span class="spot-tag">SPOT • USDT</span>
+          </h1>
+          <p class="brand-sub">Pemindai pair Spot Binance real-time (bukan Futures) — ringan, langsung jalan di browser.</p>
         </div>
       </div>
 
-      <div class="topbar-controls">
-        <div class="source-pill" id="source-status-pill" title="Data source status">
-          <span class="status-indicator" id="status-indicator"></span>
-          <span id="source-status-text">—</span>
-          <span class="muted mono" id="source-updated-at"></span>
+      <div class="top-actions">
+        <div class="status-pill" id="statusPill">
+          <span class="dot loading" id="statusDot"></span>
+          <span id="statusText">Memuat data Spot...</span>
         </div>
-
-        <div class="segmented" role="group" aria-label="Currency">
-          <button type="button" class="seg-btn active" id="btn-curr-usd" data-curr="USD">USD</button>
-          <button type="button" class="seg-btn" id="btn-curr-idr" data-curr="IDR">IDR</button>
-        </div>
-
-        <div class="segmented" role="group" aria-label="Language">
-          <button type="button" class="seg-btn active" id="btn-lang-id" data-lang="id">ID</button>
-          <button type="button" class="seg-btn" id="btn-lang-en" data-lang="en">EN</button>
-        </div>
-
-        <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="Toggle theme" title="Toggle Dark/Light">
-          <svg id="icon-theme-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-        </button>
-
-        <div class="auto-refresh-wrap">
-          <label for="select-auto-refresh" class="sr-only" data-i18n="autoRefresh">Auto refresh</label>
-          <select id="select-auto-refresh" class="compact-select" title="Auto-refresh interval">
-            <option value="0" data-i18n-opt="off">Auto: Off</option>
-            <option value="30000">Auto: 30s</option>
-            <option value="60000" selected>Auto: 60s</option>
-            <option value="300000">Auto: 5m</option>
-          </select>
-        </div>
-
-        <button type="button" class="btn btn-primary" id="btn-refresh">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
-            <polyline points="21 3 21 9 15 9"></polyline>
-          </svg>
-          <span data-i18n="refresh">Perbarui</span>
-        </button>
+        <select class="select" id="autoRefreshSelect" aria-label="Auto refresh" style="width: auto;">
+          <option value="0">Auto: Off</option>
+          <option value="30000">Auto: 30d</option>
+          <option value="60000">Auto: 60d</option>
+        </select>
+        <button class="btn" id="refreshBtn" type="button">Refresh</button>
+        <button class="btn" id="themeBtn" type="button" title="Ganti tema terang/gelap">Light</button>
       </div>
+    </header>
+
+    <div class="alert" id="errorBanner" role="alert">
+      <span id="errorText">Gagal memuat data Binance Spot.</span>
+      <button class="btn" id="retryBtn" type="button">Coba Lagi</button>
     </div>
 
-    <div class="global-strip" aria-label="Global Market Summary">
-      <div class="global-strip-inner">
-        <div class="gm-item">
-          <span class="gm-label" data-i18n="globalMcap">Kapitalisasi Global</span>
-          <span class="gm-val mono" id="gm-mcap">—</span>
-        </div>
-        <div class="gm-item">
-          <span class="gm-label" data-i18n="globalVol">Volume 24j</span>
-          <span class="gm-val mono" id="gm-vol">—</span>
-        </div>
-        <div class="gm-item">
-          <span class="gm-label" data-i18n="btcDom">Dominasi BTC</span>
-          <span class="gm-val mono" id="gm-dom">—</span>
-        </div>
-        <div class="gm-item">
-          <span class="gm-label" data-i18n="usdIdr">Kurs USD/IDR</span>
-          <span class="gm-val mono" id="gm-fx">—</span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- Preset Strategy Ribbon -->
-    <section class="preset-bar" aria-label="Screening Presets">
-      <div class="preset-scroll" id="preset-buttons">
-        <button type="button" class="preset-btn active" data-preset="all" data-i18n="presetAll">Semua Koin</button>
-        <button type="button" class="preset-btn" data-preset="oversold" data-i18n="presetOversold">RSI Oversold (&lt;35)</button>
-        <button type="button" class="preset-btn" data-preset="overbought" data-i18n="presetOverbought">RSI Overbought (&gt;70)</button>
-        <button type="button" class="preset-btn" data-preset="bull_trend" data-i18n="presetBullTrend">Tren Bullish (EMA)</button>
-        <button type="button" class="preset-btn" data-preset="breakout" data-i18n="presetBreakout">Momentum Breakout</button>
-        <button type="button" class="preset-btn" data-preset="high_liq" data-i18n="presetHighLiq">Likuiditas Tinggi</button>
-        <button type="button" class="preset-btn" data-preset="near_ath" data-i18n="presetNearAth">Dekat ATH</button>
-        <button type="button" class="preset-btn" data-preset="deep_discount" data-i18n="presetDiscount">Diskon Dalam (&gt;70% ATH)</button>
-        <button type="button" class="preset-btn" data-preset="watchlist" id="btn-preset-watchlist">
-          <span>★</span>
-          <span data-i18n="presetWatchlist">Watchlist</span>
-          <span class="badge-count" id="watchlist-count">0</span>
-        </button>
-      </div>
+    <section class="presets-row" aria-label="Preset filter cepat">
+      <button class="preset-btn active" data-preset="all" type="button">Semua Spot</button>
+      <button class="preset-btn" data-preset="gainers" type="button">Top Gainers (&gt;3%)</button>
+      <button class="preset-btn" data-preset="highvol" type="button">High Volume (≥$10M)</button>
+      <button class="preset-btn" data-preset="oversold" type="button">RSI Oversold (&lt;35)</button>
+      <button class="preset-btn" data-preset="bullish" type="button">Bullish EMA (20&gt;50)</button>
+      <button class="preset-btn" data-preset="spike" type="button">Volume Spike (≥2x)</button>
+      <button class="preset-btn" data-preset="breakout" type="button">Breakout (Dekat High)</button>
     </section>
 
-    <!-- Multi-Parameter Filter Toolbar -->
-    <section class="filter-panel" aria-label="Filters and Tools">
-      <div class="filter-top-row">
-        <div class="search-wrap">
-          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input
-            type="search"
-            id="input-search"
-            class="search-input"
-            autocomplete="off"
-            placeholder="Cari simbol atau nama koin (mis. BTC, SOL, SUI)..."
-          />
-          <kbd class="kbd-hint">/</kbd>
+    <section class="filters-card" aria-label="Filter screening">
+      <div class="filters-grid">
+        <div class="field">
+          <label for="searchInput">Cari Coin / Pair</label>
+          <input class="input" id="searchInput" type="search" placeholder="Contoh: BTC, SOL, PEPE..." autocomplete="off" />
         </div>
 
-        <div class="action-buttons">
-          <button type="button" class="btn btn-accent" id="btn-deep-scan">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-            </svg>
-            <span id="deep-scan-label" data-i18n="deepScanBtn">Deep Scan Spot (Binance)</span>
-          </button>
-
-          <button type="button" class="btn btn-secondary" id="btn-compare" disabled>
-            <span data-i18n="compareBtn">Bandingkan</span>
-            <span class="badge-count" id="compare-count">0</span>
-          </button>
-
-          <button type="button" class="btn btn-secondary" id="btn-export-csv">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span data-i18n="exportCsvBtn">Ekspor CSV</span>
-          </button>
-
-          <button type="button" class="btn btn-ghost" id="btn-reset-filters" data-i18n="resetFiltersBtn">Reset</button>
-        </div>
-      </div>
-
-      <div class="filter-grid">
-        <div class="filter-field">
-          <label for="filter-mcap" data-i18n="filterMcap">Kapitalisasi</label>
-          <select id="filter-mcap">
-            <option value="all" data-i18n="mcapAll">Semua</option>
-            <option value="mega" data-i18n="mcapMega">Mega (&gt;$10B)</option>
-            <option value="large" data-i18n="mcapLarge">Large ($1B–$10B)</option>
-            <option value="mid" data-i18n="mcapMid">Mid ($100M–$1B)</option>
-            <option value="small" data-i18n="mcapSmall">Small (&lt;$100M)</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="filter-rsi-zone" data-i18n="filterRsi">Zona RSI (14)</label>
-          <select id="filter-rsi-zone">
-            <option value="all" data-i18n="rsiAll">Semua</option>
-            <option value="oversold" data-i18n="rsiOversold">Oversold (&lt;30)</option>
-            <option value="low" data-i18n="rsiLow">Area Bawah (30–45)</option>
-            <option value="neutral" data-i18n="rsiNeutral">Netral (45–60)</option>
-            <option value="strong" data-i18n="rsiStrong">Kuat (60–70)</option>
-            <option value="overbought" data-i18n="rsiOverbought">Overbought (&gt;70)</option>
-          </select>
-        </div>
-
-        <div class="filter-field filter-rsi-custom">
-          <label for="filter-rsi-min">RSI Min / Max</label>
-          <div class="dual-input">
-            <input type="number" id="filter-rsi-min" min="0" max="100" step="1" placeholder="Min" />
-            <span>–</span>
-            <input type="number" id="filter-rsi-max" min="0" max="100" step="1" placeholder="Max" />
-          </div>
-        </div>
-
-        <div class="filter-field">
-          <label for="filter-trend" data-i18n="filterTrend">Sinyal EMA</label>
-          <select id="filter-trend">
-            <option value="all" data-i18n="trendAll">Semua Tren</option>
-            <option value="bull" data-i18n="trendBull">Bullish (Harga &gt; EMA20 &gt; EMA50)</option>
-            <option value="recovery" data-i18n="trendRecovery">Recovery (Harga &gt; EMA20)</option>
-            <option value="bear" data-i18n="trendBear">Bearish (Harga &lt; EMA20 &lt; EMA50)</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="filter-chg24" data-i18n="filterChange24h">Perubahan 24j</label>
-          <select id="filter-chg24">
-            <option value="all" data-i18n="chgAll">Semua</option>
-            <option value="gain3" data-i18n="chgGain3">Naik &gt; +3%</option>
-            <option value="gain10" data-i18n="chgGain10">Lonjakan &gt; +10%</option>
-            <option value="loss3" data-i18n="chgLoss3">Turun &lt; -3%</option>
-            <option value="dip10" data-i18n="chgDip10">Diskon &lt; -10%</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="filter-min-vol" data-i18n="filterMinVol">Min Vol 24j</label>
-          <select id="filter-min-vol">
-            <option value="0" data-i18n="volAll">Semua</option>
-            <option value="1000000">&gt; $1M</option>
+        <div class="field">
+          <label for="minVolSelect">Min Volume 24j</label>
+          <select class="select" id="minVolSelect">
+            <option value="0">Semua Volume</option>
+            <option value="500000">&gt; $500K</option>
+            <option value="1000000" selected>&gt; $1M</option>
+            <option value="5000000">&gt; $5M</option>
             <option value="10000000">&gt; $10M</option>
             <option value="50000000">&gt; $50M</option>
-            <option value="250000000">&gt; $250M</option>
           </select>
         </div>
 
-        <div class="filter-field">
-          <label for="filter-signal" data-i18n="filterSignal">Rating Skor</label>
-          <select id="filter-signal">
-            <option value="all" data-i18n="sigAll">Semua</option>
-            <option value="strong_buy" data-i18n="sigStrongBuy">Strong Buy (≥75)</option>
-            <option value="buy" data-i18n="sigBuy">Buy (≥60)</option>
-            <option value="neutral" data-i18n="sigNeutral">Netral (42–59)</option>
-            <option value="sell" data-i18n="sigSell">Lemah (&lt;42)</option>
+        <div class="field">
+          <label for="changeSelect">Perubahan 24j</label>
+          <select class="select" id="changeSelect">
+            <option value="all">Semua</option>
+            <option value="pos">Naik (&gt; 0%)</option>
+            <option value="up3">Naik &gt; 3%</option>
+            <option value="up5">Naik &gt; 5%</option>
+            <option value="neg">Turun (&lt; 0%)</option>
+            <option value="down5">Turun &lt; -5%</option>
           </select>
         </div>
 
-        <div class="filter-field filter-checkbox-wrap">
-          <label class="checkbox-label" for="filter-binance-only">
-            <input type="checkbox" id="filter-binance-only" />
-            <span data-i18n="binanceOnlyLabel">Hanya Pair Binance Spot</span>
+        <div class="field">
+          <label for="rsiSelect">Filter RSI (14)</label>
+          <select class="select" id="rsiSelect">
+            <option value="all">Semua RSI</option>
+            <option value="oversold">Oversold (&lt; 35)</option>
+            <option value="neutral">Netral (35 – 65)</option>
+            <option value="overbought">Overbought (&gt; 70)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="emaSelect">Tren EMA 20/50</label>
+          <select class="select" id="emaSelect">
+            <option value="all">Semua Tren</option>
+            <option value="bullish">Bullish (H &gt; EMA20 &gt; EMA50)</option>
+            <option value="above20">Di atas EMA 20</option>
+            <option value="bearish">Bearish (H &lt; EMA20 &lt; EMA50)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="tfSelect">Timeframe Indikator</label>
+          <select class="select" id="tfSelect">
+            <option value="15m">15 Menit (15m)</option>
+            <option value="1h" selected>1 Jam (1h)</option>
+            <option value="4h">4 Jam (4h)</option>
+            <option value="1d">1 Hari (1d)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filters-footer">
+        <div class="filter-toggles">
+          <label class="check-label">
+            <input type="checkbox" id="hideStableCheck" checked />
+            Sembunyikan Stablecoin (USDC, FDUSD, dll)
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="spikeOnlyCheck" />
+            Hanya Volume Spike (≥ 2x)
           </label>
         </div>
-      </div>
 
-      <div class="deep-scan-progress" id="deep-scan-progress" hidden>
-        <div class="progress-track">
-          <div class="progress-fill" id="deep-scan-bar" style="width: 0%"></div>
-        </div>
-        <span class="mono" id="deep-scan-status">0 / 0</span>
-      </div>
-    </section>
-
-    <!-- Summary KPI Strip -->
-    <section class="kpi-strip" aria-label="Screener Summary">
-      <div class="kpi-card">
-        <span class="kpi-label" data-i18n="kpiMatched">Koin Lolos Filter</span>
-        <div class="kpi-main mono" id="kpi-matched-val">—</div>
-        <span class="kpi-sub" id="kpi-matched-sub">—</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label" data-i18n="kpiAvgRsi">Rata-rata RSI (14)</span>
-        <div class="kpi-main mono" id="kpi-avg-rsi-val">—</div>
-        <span class="kpi-sub" id="kpi-avg-rsi-sub">—</span>
-      </div>
-      <button type="button" class="kpi-card kpi-clickable" id="kpi-gainer-card">
-        <span class="kpi-label" data-i18n="kpiTopGainer">Top Gainer 24j</span>
-        <div class="kpi-main mono" id="kpi-gainer-val">—</div>
-        <span class="kpi-sub" id="kpi-gainer-sub">—</span>
-      </button>
-      <button type="button" class="kpi-card kpi-clickable" id="kpi-active-card">
-        <span class="kpi-label" data-i18n="kpiMostActive">Perputaran Tertinggi</span>
-        <div class="kpi-main mono" id="kpi-active-val">—</div>
-        <span class="kpi-sub" id="kpi-active-sub">—</span>
-      </button>
-    </section>
-
-    <!-- Screener Data Table -->
-    <section class="table-section" aria-label="Crypto Screening Table">
-      <div class="table-wrapper">
-        <table class="screener-table" id="screener-table">
-          <thead>
-            <tr>
-              <th class="col-check" aria-label="Select">
-                <span class="sr-only">Select</span>
-              </th>
-              <th class="col-star" aria-label="Watchlist">★</th>
-              <th class="sortable" data-sort="rank"><span data-i18n="thRank">#</span></th>
-              <th class="sortable" data-sort="name"><span data-i18n="thCoin">Koin</span></th>
-              <th class="sortable num" data-sort="price"><span data-i18n="thPrice">Harga</span></th>
-              <th class="sortable num" data-sort="change1h"><span data-i18n="th1h">1j %</span></th>
-              <th class="sortable num" data-sort="change24h"><span data-i18n="th24h">24j %</span></th>
-              <th class="sortable num" data-sort="change7d"><span data-i18n="th7d">7h %</span></th>
-              <th class="sortable" data-sort="rangePos24h"><span data-i18n="thRange24h">Rentang 24j</span></th>
-              <th class="sortable num" data-sort="marketCap"><span data-i18n="thMcap">Kapitalisasi</span></th>
-              <th class="sortable num" data-sort="volume24h"><span data-i18n="thVol">Volume 24j</span></th>
-              <th class="sortable num" data-sort="rsi14"><span data-i18n="thRsi">RSI (14)</span></th>
-              <th class="sortable" data-sort="trend"><span data-i18n="thTrend">Tren / Sinyal</span></th>
-              <th data-i18n="thSparkline">Grafik 7h</th>
-              <th class="sortable num" data-sort="score"><span data-i18n="thScore">Skor</span></th>
-            </tr>
-          </thead>
-          <tbody id="screener-tbody">
-            <tr>
-              <td colspan="15" class="loading-cell">
-                <div class="spinner"></div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="empty-state" id="empty-state" hidden>
-        <p class="empty-title" data-i18n="noResultsTitle">Tidak ada koin yang cocok dengan filter Anda</p>
-        <p class="empty-desc" data-i18n="noResultsDesc">Coba longgarkan batas RSI, volume, atau reset semua filter.</p>
-        <button type="button" class="btn btn-secondary" id="btn-empty-reset" data-i18n="resetFiltersBtn">Reset</button>
-      </div>
-
-      <div class="table-footer">
-        <div class="pagination-info mono" id="pagination-info">—</div>
-        <div class="pagination-controls">
-          <label class="rows-label">
-            <span data-i18n="rowsPerPage">Baris</span>
-            <select id="select-page-size" class="compact-select">
-              <option value="25">25</option>
-              <option value="50" selected>50</option>
-              <option value="100">100</option>
-              <option value="150">150</option>
-            </select>
-          </label>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-prev-page" disabled>←</button>
-          <span class="mono page-indicator" id="page-indicator">1 / 1</span>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-next-page" disabled>→</button>
+        <div class="scan-controls">
+          <span class="scan-progress" id="scanProgress">Indikator belum dipindai</span>
+          <select class="select" id="scanCountSelect" aria-label="Jumlah coin untuk scan indikator" style="width: auto;">
+            <option value="40" selected>Scan Top 40</option>
+            <option value="80">Scan Top 80</option>
+            <option value="150">Scan Top 150</option>
+          </select>
+          <button class="btn btn-primary" id="scanBtn" type="button">Scan Indikator</button>
+          <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
         </div>
       </div>
     </section>
 
-    <footer class="app-footer">
-      <p data-i18n="footerNote">Sumber data publik gratis dari CoinGecko &amp; Binance Public Data. Tidak memerlukan API Key.</p>
-      <p class="muted" data-i18n="disclaimerText">Catatan: Alat ini ditujukan untuk edukasi dan screening data pasar secara objektif, bukan saran finansial (DYOR).</p>
-    </footer>
-  </main>
-
-  <!-- Toast notification -->
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
-  <!-- Coin Technical Detail Slide-Over Drawer -->
-  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
-  <aside class="detail-drawer" id="detail-drawer" aria-hidden="true" aria-labelledby="drawer-coin-name">
-    <div class="drawer-header">
-      <div class="drawer-title-group">
-        <img id="drawer-coin-img" class="coin-logo-lg" src="" alt="" hidden />
-        <div id="drawer-coin-fallback" class="coin-avatar-lg"></div>
-        <div>
-          <div class="drawer-name-row">
-            <h2 id="drawer-coin-name">—</h2>
-            <span class="symbol-pill" id="drawer-coin-symbol">—</span>
-            <span class="rank-pill mono" id="drawer-coin-rank">#—</span>
-          </div>
-          <div class="drawer-sub-links">
-            <span class="binance-badge" id="drawer-binance-pair" hidden></span>
-            <a id="drawer-cg-link" href="#" target="_blank" rel="noopener noreferrer">CoinGecko ↗</a>
-            <a id="drawer-tv-link" href="#" target="_blank" rel="noopener noreferrer">TradingView ↗</a>
-          </div>
-        </div>
+    <div class="summary-bar">
+      <div class="summary-stats" id="summaryStats">
+        <span>Total Spot USDT: <strong id="statTotal">-</strong></span>
+        <span>Lolos Filter: <strong id="statFiltered">-</strong></span>
+        <span>Naik / Turun: <strong id="statBreadth">-</strong></span>
+        <span>Indikator Terisi: <strong id="statScanned">0</strong></span>
       </div>
-      <div class="drawer-header-actions">
-        <button type="button" class="icon-btn" id="drawer-star-btn" aria-label="Toggle watchlist">★</button>
-        <button type="button" class="icon-btn" id="drawer-close-btn" aria-label="Close">✕</button>
-      </div>
+      <span>Klik baris koin untuk lihat chart candlestick & detail Spot</span>
     </div>
 
-    <div class="drawer-body">
-      <div class="drawer-price-strip">
-        <div>
-          <span class="metric-label" data-i18n="drawerPriceUsd">Harga USD</span>
-          <div class="drawer-big-price mono" id="drawer-price-main">—</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th data-sort="symbol">Pair Spot</th>
+            <th data-sort="price">Harga (USDT)</th>
+            <th data-sort="change">24j %</th>
+            <th data-sort="rangePos">Posisi High / Low 24j</th>
+            <th data-sort="quoteVolume" class="sorted">Volume 24j ▼</th>
+            <th data-sort="rsi">RSI (14)</th>
+            <th data-sort="emaOrder">Tren EMA 20/50</th>
+            <th data-sort="volSpike">Vol Spike</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr>
+            <td colspan="9" class="empty-state">Mengambil daftar pair Binance Spot dan harga 24 jam...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      <span id="pageInfo">Menampilkan 0 pair</span>
+      <button class="btn" id="showMoreBtn" type="button" style="display: none;">Tampilkan Lebih Banyak</button>
+    </div>
+
+    <p class="footnote">
+      Sumber data publik resmi Binance Spot (<code>data-api.binance.vision</code>). Hanya untuk screening &amp; informasi pasar, bukan saran finansial (DYOR).
+    </p>
+  </div>
+
+  <!-- Modal Detail & Candlestick Chart -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">
+          <div class="coin-icon" id="modalIcon">BTC</div>
+          <div>
+            <h2 id="modalTitle">BTC / USDT</h2>
+            <span class="muted" id="modalSubtitle" style="font-size: 12px;">Binance Spot Market</span>
+          </div>
         </div>
-        <div>
-          <span class="metric-label" data-i18n="drawerPriceIdr">Estimasi IDR</span>
-          <div class="drawer-sub-price mono" id="drawer-price-idr">—</div>
-        </div>
-        <div>
-          <span class="metric-label" data-i18n="drawerRange24h">Low / High 24j</span>
-          <div class="drawer-sub-price mono" id="drawer-range-24h">—</div>
-        </div>
-        <div>
-          <span class="metric-label" data-i18n="thScore">Skor</span>
-          <div id="drawer-score-badge">—</div>
+
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="tf-tabs" id="modalTfTabs">
+            <button class="tf-btn" data-tf="15m" type="button">15m</button>
+            <button class="tf-btn active" data-tf="1h" type="button">1h</button>
+            <button class="tf-btn" data-tf="4h" type="button">4h</button>
+            <button class="tf-btn" data-tf="1d" type="button">1d</button>
+          </div>
+          <button class="btn" id="closeModalBtn" type="button">Tutup</button>
         </div>
       </div>
 
-      <!-- Chart Toolbar & Canvas -->
       <div class="chart-card">
-        <div class="chart-toolbar">
-          <div class="segmented" id="chart-tf-group">
-            <button type="button" class="seg-btn" data-tf="15m">15m</button>
-            <button type="button" class="seg-btn active" data-tf="1h">1H</button>
-            <button type="button" class="seg-btn" data-tf="4h">4H</button>
-            <button type="button" class="seg-btn" data-tf="1d">1D</button>
+        <div class="chart-legend">
+          <div class="legend-items">
+            <span><i class="legend-dot" style="background: var(--green);"></i>Candlestick</span>
+            <span><i class="legend-dot" style="background: #f0b90b;"></i>EMA 20</span>
+            <span><i class="legend-dot" style="background: #38bdf8;"></i>EMA 50</span>
           </div>
-
-          <div class="chart-right-tools">
-            <div class="segmented" id="chart-mode-group">
-              <button type="button" class="seg-btn active" data-mode="candle" data-i18n="chartModeCandle">Candlestick</button>
-              <button type="button" class="seg-btn" data-mode="line" data-i18n="chartModeLine">Garis</button>
-            </div>
-            <label class="checkbox-label compact-check">
-              <input type="checkbox" id="chart-toggle-bb" />
-              <span data-i18n="chartShowBb">Bollinger Bands</span>
-            </label>
-          </div>
+          <span id="chartInfo">Memuat chart...</span>
         </div>
-
-        <div class="chart-legend-row">
-          <span class="legend-dot" style="--dot:#38bdf8">EMA 20</span>
-          <span class="legend-dot" style="--dot:#f59e0b">EMA 50</span>
-          <span class="muted chart-src-note" id="chart-source-note">—</span>
-        </div>
-
-        <div class="chart-canvas-wrap">
-          <canvas id="detail-chart-canvas"></canvas>
-          <div class="chart-tooltip" id="detail-chart-tooltip" hidden></div>
-        </div>
+        <canvas id="candleCanvas" width="740" height="260"></canvas>
       </div>
 
-      <!-- Screening Reasons -->
-      <div class="analysis-block">
-        <h3 data-i18n="reasonsTitle">Ringkasan Sinyal Screening</h3>
-        <ul class="reasons-list" id="drawer-reasons-list"></ul>
-      </div>
+      <div class="metrics-grid" id="modalMetrics"></div>
 
-      <!-- Technical Grid -->
-      <div class="analysis-block">
-        <h3 data-i18n="techPanelTitle">Analisis Teknikal &amp; Momentum</h3>
-        <div class="metrics-grid" id="drawer-tech-grid"></div>
-      </div>
-
-      <!-- Fundamentals Grid -->
-      <div class="analysis-block">
-        <h3 data-i18n="fundPanelTitle">Fundamental &amp; Suplai</h3>
-        <div class="metrics-grid" id="drawer-fund-grid"></div>
-      </div>
-
-      <p class="muted disclaimer-box" data-i18n="disclaimerText">
-        Catatan: Alat ini ditujukan untuk edukasi dan screening data pasar secara objektif, bukan saran finansial (DYOR).
-      </p>
-    </div>
-  </aside>
-
-  <!-- Compare Modal -->
-  <div class="modal-backdrop" id="compare-backdrop" hidden>
-    <div class="compare-modal" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title">
-      <div class="modal-header">
-        <h2 id="compare-modal-title" data-i18n="compareTitle">Perbandingan Koin Terpilih</h2>
-        <div class="modal-header-actions">
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-compare-clear" data-i18n="clearSelection">Bersihkan Pilihan</button>
-          <button type="button" class="icon-btn" id="btn-compare-close" aria-label="Close">✕</button>
-        </div>
-      </div>
-      <div class="modal-body">
-        <h3 class="compare-chart-heading" data-i18n="compareChartTitle">Perbandingan Kinerja 7 Hari (Ternormalisasi %)</h3>
-        <div class="compare-canvas-wrap">
-          <canvas id="compare-chart-canvas"></canvas>
-        </div>
-        <div class="compare-table-wrap">
-          <table class="compare-table" id="compare-table"></table>
-        </div>
+      <div class="modal-actions">
+        <span class="muted" style="font-size: 12px;">Semua indikator dihitung dari candle Spot Binance.</span>
+        <a class="btn btn-primary" id="binanceSpotLink" href="https://www.binance.com/en/trade/BTC_USDT?type=spot" target="_blank" rel="noopener noreferrer">
+          Buka di Binance Spot ↗
+        </a>
       </div>
     </div>
   </div>
 
-  <script type="module" src="src/main.js"></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
