@@ -249,6 +249,20 @@
       font-weight: 600;
     }
 
+    .preset-btn.active-bull {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .preset-btn.active-bear {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+      font-weight: 600;
+    }
+
     /* Filter Panel */
     .filters-card {
       background: var(--surface);
@@ -263,7 +277,7 @@
 
     .filters-grid {
       display: grid;
-      grid-template-columns: minmax(180px, 1.5fr) repeat(5, minmax(125px, 1fr));
+      grid-template-columns: minmax(165px, 1.35fr) repeat(6, minmax(118px, 1fr));
       gap: 8px;
       align-items: end;
     }
@@ -549,6 +563,18 @@
     .badge-warn { background: var(--accent-soft); color: var(--accent); }
     .badge-none { color: var(--text-dim); font-family: var(--font-mono); font-size: 12px; }
 
+    .signal-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .signal-reason {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
     .empty-state {
       text-align: center;
       padding: 38px 16px;
@@ -722,7 +748,7 @@
       text-align: center;
     }
 
-    @media (max-width: 1020px) {
+    @media (max-width: 1120px) {
       .filters-grid {
         grid-template-columns: repeat(3, minmax(140px, 1fr));
       }
@@ -775,12 +801,13 @@
 
     <section class="presets-row" aria-label="Preset filter cepat">
       <button class="preset-btn active" data-preset="all" type="button">Semua Spot</button>
+      <button class="preset-btn" data-preset="pot_bull" type="button">Potensi Bullish</button>
+      <button class="preset-btn" data-preset="strong_bull" type="button">Bullish Kuat</button>
+      <button class="preset-btn" data-preset="pot_bear" type="button">Potensi Bearish</button>
+      <button class="preset-btn" data-preset="strong_bear" type="button">Bearish Kuat</button>
       <button class="preset-btn" data-preset="gainers" type="button">Top Gainers (&gt;3%)</button>
-      <button class="preset-btn" data-preset="highvol" type="button">High Volume (≥$10M)</button>
-      <button class="preset-btn" data-preset="oversold" type="button">RSI Oversold (&lt;35)</button>
-      <button class="preset-btn" data-preset="bullish" type="button">Bullish EMA (20&gt;50)</button>
+      <button class="preset-btn" data-preset="losers" type="button">Top Losers (&lt;-3%)</button>
       <button class="preset-btn" data-preset="spike" type="button">Volume Spike (≥2x)</button>
-      <button class="preset-btn" data-preset="breakout" type="button">Breakout (Dekat High)</button>
     </section>
 
     <section class="filters-card" aria-label="Filter screening">
@@ -788,6 +815,19 @@
         <div class="field">
           <label for="searchInput">Cari Coin / Pair</label>
           <input class="input" id="searchInput" type="search" placeholder="Contoh: BTC, SOL, PEPE..." autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="biasSelect">Sinyal Arah</label>
+          <select class="select" id="biasSelect">
+            <option value="all">Semua Sinyal</option>
+            <option value="any_bull">Semua Bullish</option>
+            <option value="pot_bull">Potensi Bullish</option>
+            <option value="strong_bull">Bullish Kuat</option>
+            <option value="any_bear">Semua Bearish</option>
+            <option value="pot_bear">Potensi Bearish</option>
+            <option value="strong_bear">Bearish Kuat</option>
+          </select>
         </div>
 
         <div class="field">
@@ -810,6 +850,7 @@
             <option value="up3">Naik &gt; 3%</option>
             <option value="up5">Naik &gt; 5%</option>
             <option value="neg">Turun (&lt; 0%)</option>
+            <option value="down3">Turun &lt; -3%</option>
             <option value="down5">Turun &lt; -5%</option>
           </select>
         </div>
@@ -830,6 +871,7 @@
             <option value="all">Semua Tren</option>
             <option value="bullish">Bullish (H &gt; EMA20 &gt; EMA50)</option>
             <option value="above20">Di atas EMA 20</option>
+            <option value="below20">Di bawah EMA 20</option>
             <option value="bearish">Bearish (H &lt; EMA20 &lt; EMA50)</option>
           </select>
         </div>
@@ -860,9 +902,9 @@
         <div class="scan-controls">
           <span class="scan-progress" id="scanProgress">Indikator belum dipindai</span>
           <select class="select" id="scanCountSelect" aria-label="Jumlah coin untuk scan indikator" style="width: auto;">
-            <option value="40" selected>Scan Top 40</option>
-            <option value="80">Scan Top 80</option>
-            <option value="150">Scan Top 150</option>
+            <option value="60" selected>Scan Top 60</option>
+            <option value="100">Scan Top 100</option>
+            <option value="160">Scan Top 160</option>
           </select>
           <button class="btn btn-primary" id="scanBtn" type="button">Scan Indikator</button>
           <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
@@ -875,6 +917,7 @@
         <span>Total Spot USDT: <strong id="statTotal">-</strong></span>
         <span>Lolos Filter: <strong id="statFiltered">-</strong></span>
         <span>Naik / Turun: <strong id="statBreadth">-</strong></span>
+        <span>Bullish / Bearish: <strong id="statBias">-</strong></span>
         <span>Indikator Terisi: <strong id="statScanned">0</strong></span>
       </div>
       <span>Klik baris koin untuk lihat chart candlestick & detail Spot</span>
@@ -893,11 +936,12 @@
             <th data-sort="rsi">RSI (14)</th>
             <th data-sort="emaOrder">Tren EMA 20/50</th>
             <th data-sort="volSpike">Vol Spike</th>
+            <th data-sort="biasOrder">Sinyal Arah</th>
           </tr>
         </thead>
         <tbody id="tableBody">
           <tr>
-            <td colspan="9" class="empty-state">Mengambil daftar pair Binance Spot dan harga 24 jam...</td>
+            <td colspan="10" class="empty-state">Mengambil daftar pair Binance Spot dan harga 24 jam...</td>
           </tr>
         </tbody>
       </table>

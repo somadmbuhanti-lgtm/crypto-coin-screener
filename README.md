@@ -14,8 +14,13 @@ Screener koin kripto **khusus pasar Binance Spot** (pair **USDT**, bukan Futures
   - **RSI (14)** dengan perhitungan Wilder's Smoothing (`Oversold < 35`, `Overbought > 70`).
   - **EMA 20 & EMA 50** untuk deteksi tren (`Bullish`, `Di atas EMA20`, `Pullback`, `Bearish`).
   - **Volume Spike Ratio** untuk mendeteksi lonjakan volume ≥ 2x rata-rata 20 candle terakhir.
+- **Deteksi Sinyal Bullish & Bearish (`Sinyal Arah`)**
+  - **Potensi Bullish**: Golden Cross EMA 20/50, Reclaim EMA 20, RSI Oversold (<35), atau Pullback di tren naik.
+  - **Bullish Kuat**: Harga > EMA 20 > EMA 50 dengan momentum naik.
+  - **Potensi Bearish**: Death Cross EMA 20/50, harga jebol ke bawah EMA 20, RSI Overbought (>70), atau pantulan lemah di bawah EMA 50.
+  - **Bearish Kuat**: Harga < EMA 20 < EMA 50 dengan momentum turun.
 - **Preset Filter Cepat**
-  - `Semua Spot`, `Top Gainers (>3%)`, `High Volume (≥$10M)`, `RSI Oversold (<35)`, `Bullish EMA (20>50)`, `Volume Spike (≥2x)`, dan `Breakout (Dekat High)`.
+  - `Semua Spot`, `Potensi Bullish`, `Bullish Kuat`, `Potensi Bearish`, `Bearish Kuat`, `Top Gainers (>3%)`, `Top Losers (<-3%)`, dan `Volume Spike (≥2x)`.
 - **Chart Candlestick Interaktif**
   - Klik baris koin mana saja untuk melihat grafik candlestick, garis EMA 20 & EMA 50, volume bar, Bid/Ask spread, dan link langsung ke pair Spot di Binance.
 - **Tema Dark / Light & Auto-Refresh**

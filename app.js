@@ -45,6 +45,7 @@
     autoRefreshSelect: document.getElementById("autoRefreshSelect"),
     themeBtn: document.getElementById("themeBtn"),
     searchInput: document.getElementById("searchInput"),
+    biasSelect: document.getElementById("biasSelect"),
     minVolSelect: document.getElementById("minVolSelect"),
     changeSelect: document.getElementById("changeSelect"),
     rsiSelect: document.getElementById("rsiSelect"),
@@ -59,6 +60,7 @@
     statTotal: document.getElementById("statTotal"),
     statFiltered: document.getElementById("statFiltered"),
     statBreadth: document.getElementById("statBreadth"),
+    statBias: document.getElementById("statBias"),
     statScanned: document.getElementById("statScanned"),
     tableBody: document.getElementById("tableBody"),
     pageInfo: document.getElementById("pageInfo"),
@@ -260,7 +262,7 @@
       setStatus("live", `${coins.length} Spot USDT • ${nowStr}`);
 
       if (autoScan) {
-        const targetCount = Number(el.scanCountSelect.value) || 40;
+        const targetCount = Number(el.scanCountSelect.value) || 60;
         scanIndicators(targetCount);
       }
     } catch (err) {
@@ -335,6 +337,123 @@
     return { label: "Bearish", order: 0, badge: "bear" };
   }
 
+  function crossedRecently(arrA, arrB, dir, lookback = 5) {
+    const end = arrA.length - 1;
+    const start = Math.max(1, end - lookback);
+    for (let i = start; i <= end; i++) {
+      if (arrA[i - 1] === null || arrB[i - 1] === null || arrA[i] === null || arrB[i] === null) continue;
+      if (dir === "up" && arrA[i - 1] <= arrB[i - 1] && arrA[i] > arrB[i]) return true;
+      if (dir === "down" && arrA[i - 1] >= arrB[i - 1] && arrA[i] < arrB[i]) return true;
+    }
+    return false;
+  }
+
+  function priceCrossedEMA(candles, emaArr, dir, lookback = 3) {
+    const end = candles.length - 1;
+    const start = Math.max(1, end - lookback);
+    for (let i = start; i <= end; i++) {
+      if (emaArr[i - 1] === null || emaArr[i] === null) continue;
+      const prevClose = candles[i - 1].close;
+      const curClose = candles[i].close;
+      if (dir === "up" && prevClose <= emaArr[i - 1] && curClose > emaArr[i]) return true;
+      if (dir === "down" && prevClose >= emaArr[i - 1] && curClose < emaArr[i]) return true;
+    }
+    return false;
+  }
+
+  function classifyBias({ candles, ema20Arr, ema50Arr, rsi, volSpike }) {
+    const n = candles.length;
+    if (n < 5) {
+      return { code: "neutral", label: "Sideways", reason: "Data kurang", badge: "none", order: 2 };
+    }
+    const lastClose = candles[n - 1].close;
+    const ema20 = ema20Arr[n - 1];
+    const ema50 = ema50Arr[n - 1];
+    if (ema20 === null || ema50 === null) {
+      return { code: "neutral", label: "Sideways", reason: "Data kurang", badge: "none", order: 2 };
+    }
+
+    const goldenCross = crossedRecently(ema20Arr, ema50Arr, "up", 5);
+    const deathCross = crossedRecently(ema20Arr, ema50Arr, "down", 5);
+    const reclaimEma20 = lastClose > ema20 && priceCrossedEMA(candles, ema20Arr, "up", 3);
+    const breakBelowEma20 = lastClose < ema20 && priceCrossedEMA(candles, ema20Arr, "down", 3);
+    const refClose = candles[Math.max(0, n - 4)].close;
+    const momentum3 = refClose > 0 ? ((lastClose - refClose) / refClose) * 100 : 0;
+
+    // 1. Potensi Bullish (early reversal / breakout signals)
+    if (goldenCross && (rsi === null || rsi <= 70)) {
+      return { code: "pot_bull", label: "Potensi Bullish", reason: "Golden Cross EMA20/50", badge: "bull", order: 3 };
+    }
+    if (reclaimEma20 && (rsi === null || rsi < 68)) {
+      return {
+        code: "pot_bull",
+        label: "Potensi Bullish",
+        reason: volSpike >= 1.5 ? "Reclaim EMA20 + Vol" : "Reclaim EMA20",
+        badge: "bull",
+        order: 3,
+      };
+    }
+    if (rsi !== null && rsi < 35) {
+      return { code: "pot_bull", label: "Potensi Bullish", reason: "RSI Oversold (<35)", badge: "bull", order: 3 };
+    }
+
+    // 2. Potensi Bearish (early breakdown / overbought signals)
+    if (deathCross && (rsi === null || rsi >= 30)) {
+      return { code: "pot_bear", label: "Potensi Bearish", reason: "Death Cross EMA20/50", badge: "bear", order: 1 };
+    }
+    if (breakBelowEma20 && (rsi === null || rsi > 32)) {
+      return {
+        code: "pot_bear",
+        label: "Potensi Bearish",
+        reason: volSpike >= 1.5 ? "Jebol EMA20 + Vol" : "Jebol EMA20",
+        badge: "bear",
+        order: 1,
+      };
+    }
+    if (rsi !== null && rsi > 70) {
+      return { code: "pot_bear", label: "Potensi Bearish", reason: "RSI Overbought (>70)", badge: "bear", order: 1 };
+    }
+
+    // 3. Strong active Bullish / Bearish trends
+    if (lastClose > ema20 && ema20 > ema50 && momentum3 >= -0.3) {
+      return {
+        code: "strong_bull",
+        label: "Bullish Kuat",
+        reason: volSpike >= 1.8 ? "Tren Naik + Vol" : "Harga > EMA20 > EMA50",
+        badge: "bull",
+        order: 4,
+      };
+    }
+    if (lastClose < ema20 && ema20 < ema50 && momentum3 <= 0.3) {
+      return {
+        code: "strong_bear",
+        label: "Bearish Kuat",
+        reason: volSpike >= 1.8 ? "Tren Turun + Vol" : "Harga < EMA20 < EMA50",
+        badge: "bear",
+        order: 0,
+      };
+    }
+
+    // 4. Pullbacks & secondary biases
+    if (lastClose > ema20 && lastClose > ema50 && momentum3 >= 0) {
+      return { code: "pot_bull", label: "Potensi Bullish", reason: "Di atas EMA20 & EMA50", badge: "mid", order: 3 };
+    }
+    if (ema20 > ema50 && lastClose <= ema20 && lastClose >= ema50 && rsi !== null && rsi <= 52) {
+      return { code: "pot_bull", label: "Potensi Bullish", reason: "Pullback di Tren Naik", badge: "mid", order: 3 };
+    }
+    if (ema20 < ema50 && lastClose >= ema20 && lastClose < ema50 && rsi !== null && rsi >= 52) {
+      return { code: "pot_bear", label: "Potensi Bearish", reason: "Pantulan Lemah (<EMA50)", badge: "warn", order: 1 };
+    }
+    if (lastClose > ema20 && ema20 > ema50) {
+      return { code: "strong_bull", label: "Bullish Kuat", reason: "Harga > EMA20 > EMA50", badge: "bull", order: 4 };
+    }
+    if (lastClose < ema20 && ema20 < ema50) {
+      return { code: "strong_bear", label: "Bearish Kuat", reason: "Harga < EMA20 < EMA50", badge: "bear", order: 0 };
+    }
+
+    return { code: "neutral", label: "Sideways", reason: "Konsolidasi", badge: "none", order: 2 };
+  }
+
   function parseKlines(raw) {
     return raw.map((k) => ({
       time: Number(k[0]),
@@ -366,6 +485,7 @@
     const rsi = calcRSI(closes, 14);
     const volSpike = calcVolumeSpike(candles);
     const emaInfo = classifyEMA(lastClose, ema20, ema50);
+    const biasInfo = classifyBias({ candles, ema20Arr, ema50Arr, rsi, volSpike });
 
     const result = {
       rsi,
@@ -376,6 +496,11 @@
       emaLabel: emaInfo.label,
       emaOrder: emaInfo.order,
       emaBadge: emaInfo.badge,
+      biasCode: biasInfo.code,
+      biasLabel: biasInfo.label,
+      biasReason: biasInfo.reason,
+      biasBadge: biasInfo.badge,
+      biasOrder: biasInfo.order,
       volSpike,
       candles,
       ts: Date.now(),
@@ -451,6 +576,7 @@
 
   function applyFiltersAndRender() {
     const query = el.searchInput.value.trim().toUpperCase();
+    const biasFilter = el.biasSelect.value;
     const minVol = Number(el.minVolSelect.value) || 0;
     const changeFilter = el.changeSelect.value;
     const rsiFilter = el.rsiSelect.value;
@@ -467,9 +593,20 @@
       if (changeFilter === "up3" && coin.change < 3) return false;
       if (changeFilter === "up5" && coin.change < 5) return false;
       if (changeFilter === "neg" && coin.change >= 0) return false;
+      if (changeFilter === "down3" && coin.change > -3) return false;
       if (changeFilter === "down5" && coin.change > -5) return false;
 
       const ind = getIndicator(coin.symbol);
+      if (biasFilter !== "all") {
+        if (!ind) return false;
+        if (biasFilter === "any_bull" && ind.biasCode !== "strong_bull" && ind.biasCode !== "pot_bull") return false;
+        if (biasFilter === "pot_bull" && ind.biasCode !== "pot_bull") return false;
+        if (biasFilter === "strong_bull" && ind.biasCode !== "strong_bull") return false;
+        if (biasFilter === "any_bear" && ind.biasCode !== "strong_bear" && ind.biasCode !== "pot_bear") return false;
+        if (biasFilter === "pot_bear" && ind.biasCode !== "pot_bear") return false;
+        if (biasFilter === "strong_bear" && ind.biasCode !== "strong_bear") return false;
+      }
+
       if (rsiFilter !== "all") {
         if (!ind || ind.rsi === null) return false;
         if (rsiFilter === "oversold" && ind.rsi >= 35) return false;
@@ -481,15 +618,12 @@
         if (!ind || ind.emaOrder < 0) return false;
         if (emaFilter === "bullish" && ind.emaOrder !== 3) return false;
         if (emaFilter === "above20" && ind.emaOrder < 2) return false;
+        if (emaFilter === "below20" && ind.emaOrder >= 2) return false;
         if (emaFilter === "bearish" && ind.emaOrder !== 0) return false;
       }
 
       if (spikeOnly) {
         if (!ind || ind.volSpike === null || ind.volSpike < 2) return false;
-      }
-
-      if (state.activePreset === "breakout") {
-        if (coin.rangePos < 92 || coin.change <= 0) return false;
       }
 
       return true;
@@ -522,6 +656,10 @@
           va = indA?.volSpike ?? -1;
           vb = indB?.volSpike ?? -1;
           break;
+        case "biasOrder":
+          va = indA?.biasOrder ?? -1;
+          vb = indB?.biasOrder ?? -1;
+          break;
         case "quoteVolume":
         default:
           va = a.quoteVolume; vb = b.quoteVolume; break;
@@ -546,7 +684,19 @@
       else if (c.change < 0) losers++;
     }
     el.statBreadth.textContent = `${gainers} / ${losers}`;
-    el.statScanned.textContent = getScannedCount().toLocaleString("en-US");
+
+    let bullTotal = 0;
+    let bearTotal = 0;
+    let scanned = 0;
+    for (const c of state.coins) {
+      const ind = getIndicator(c.symbol);
+      if (!ind) continue;
+      scanned++;
+      if (ind.biasCode === "strong_bull" || ind.biasCode === "pot_bull") bullTotal++;
+      else if (ind.biasCode === "strong_bear" || ind.biasCode === "pot_bear") bearTotal++;
+    }
+    el.statBias.textContent = `${bullTotal} / ${bearTotal}`;
+    el.statScanned.textContent = scanned.toLocaleString("en-US");
   }
 
   function updateSortHeaders() {
@@ -567,7 +717,7 @@
     if (!state.filtered.length) {
       el.tableBody.innerHTML = `
         <tr>
-          <td colspan="9" class="empty-state">
+          <td colspan="10" class="empty-state">
             ${state.coins.length
               ? "Tidak ada pair Spot yang cocok dengan filter ini. Coba ubah filter atau klik Scan Indikator."
               : "Memuat data Binance Spot..."}
@@ -603,6 +753,15 @@
         else spikeHtml = `<span class="mono muted">${sp.toFixed(2)}x</span>`;
       }
 
+      let biasHtml = `<span class="badge-none">—</span>`;
+      if (ind && ind.biasLabel) {
+        biasHtml = `
+          <div class="signal-wrap">
+            <span class="badge badge-${ind.biasBadge}">${escapeHtml(ind.biasLabel)}</span>
+            <span class="signal-reason">${escapeHtml(ind.biasReason)}</span>
+          </div>`;
+      }
+
       return `
         <tr data-symbol="${escapeHtml(coin.symbol)}">
           <td class="rank-cell">${idx + 1}</td>
@@ -626,6 +785,7 @@
           <td>${rsiHtml}</td>
           <td>${emaHtml}</td>
           <td>${spikeHtml}</td>
+          <td>${biasHtml}</td>
         </tr>`;
     }).join("");
 
@@ -639,11 +799,21 @@
     state.activePreset = preset;
     state.visibleLimit = PAGE_STEP;
 
+    const bullPresets = new Set(["pot_bull", "strong_bull"]);
+    const bearPresets = new Set(["pot_bear", "strong_bear"]);
+
     document.querySelectorAll(".preset-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.preset === preset);
+      const p = btn.dataset.preset;
+      btn.classList.remove("active", "active-bull", "active-bear");
+      if (p === preset) {
+        if (bullPresets.has(p)) btn.classList.add("active-bull");
+        else if (bearPresets.has(p)) btn.classList.add("active-bear");
+        else btn.classList.add("active");
+      }
     });
 
     // Reset filter fields cleanly before applying preset rules
+    el.biasSelect.value = "all";
     el.minVolSelect.value = "1000000";
     el.changeSelect.value = "all";
     el.rsiSelect.value = "all";
@@ -653,38 +823,42 @@
     if (preset === "all") {
       state.sortKey = "quoteVolume";
       state.sortDir = "desc";
+    } else if (preset === "pot_bull") {
+      el.biasSelect.value = "pot_bull";
+      state.sortKey = "quoteVolume";
+      state.sortDir = "desc";
+    } else if (preset === "strong_bull") {
+      el.biasSelect.value = "strong_bull";
+      state.sortKey = "change";
+      state.sortDir = "desc";
+    } else if (preset === "pot_bear") {
+      el.biasSelect.value = "pot_bear";
+      state.sortKey = "quoteVolume";
+      state.sortDir = "desc";
+    } else if (preset === "strong_bear") {
+      el.biasSelect.value = "strong_bear";
+      state.sortKey = "change";
+      state.sortDir = "asc";
     } else if (preset === "gainers") {
       el.changeSelect.value = "up3";
       state.sortKey = "change";
       state.sortDir = "desc";
-    } else if (preset === "highvol") {
-      el.minVolSelect.value = "10000000";
-      state.sortKey = "quoteVolume";
-      state.sortDir = "desc";
-    } else if (preset === "oversold") {
-      el.rsiSelect.value = "oversold";
-      state.sortKey = "rsi";
+    } else if (preset === "losers") {
+      el.changeSelect.value = "down3";
+      state.sortKey = "change";
       state.sortDir = "asc";
-    } else if (preset === "bullish") {
-      el.emaSelect.value = "bullish";
-      state.sortKey = "quoteVolume";
-      state.sortDir = "desc";
     } else if (preset === "spike") {
       el.spikeOnlyCheck.checked = true;
       state.sortKey = "volSpike";
-      state.sortDir = "desc";
-    } else if (preset === "breakout") {
-      el.changeSelect.value = "pos";
-      state.sortKey = "quoteVolume";
       state.sortDir = "desc";
     }
 
     applyFiltersAndRender();
 
     // Auto-scan top liquid pairs if preset requires technical indicators & few are scanned
-    const needsIndicators = preset === "oversold" || preset === "bullish" || preset === "spike";
+    const needsIndicators = preset === "pot_bull" || preset === "strong_bull" || preset === "pot_bear" || preset === "strong_bear" || preset === "spike";
     if (needsIndicators && getScannedCount() < 30 && !state.isScanning) {
-      scanIndicators(Math.max(60, Number(el.scanCountSelect.value) || 40));
+      scanIndicators(Math.max(60, Number(el.scanCountSelect.value) || 60));
     }
   }
 
@@ -837,7 +1011,11 @@
   }
 
   function renderModalMetrics(coin, ind) {
+    const biasVal = ind?.biasLabel ? `${ind.biasLabel} (${ind.biasReason})` : "-";
+    const biasCls = ind?.biasCode?.includes("bull") ? "pos" : ind?.biasCode?.includes("bear") ? "neg" : "";
+
     const items = [
+      { label: "Sinyal Arah", val: biasVal, cls: biasCls },
       { label: "Harga Spot Terakhir", val: formatPrice(coin.price, coin.tickDecimals) },
       { label: "Perubahan 24j", val: formatPct(coin.change), cls: coin.change >= 0 ? "pos" : "neg" },
       { label: "High / Low 24j", val: `${formatPrice(coin.high, coin.tickDecimals)} / ${formatPrice(coin.low, coin.tickDecimals)}` },
@@ -845,7 +1023,6 @@
       { label: "Bid / Ask (Spread)", val: `${formatPrice(coin.bid, coin.tickDecimals)} (${coin.spreadPct.toFixed(3)}%)` },
       { label: "RSI (14)", val: ind?.rsi != null ? ind.rsi.toFixed(2) : "-" },
       { label: "EMA 20 / EMA 50", val: ind?.ema20 != null && ind?.ema50 != null ? `${formatPrice(ind.ema20, coin.tickDecimals)} / ${formatPrice(ind.ema50, coin.tickDecimals)}` : "-" },
-      { label: "Volume Spike & Trades", val: `${ind?.volSpike != null ? ind.volSpike.toFixed(2) + "x" : "-"} • ${coin.count.toLocaleString("en-US")} tx` },
     ];
 
     el.modalMetrics.innerHTML = items.map((m) => `
@@ -937,9 +1114,14 @@
     const onFilterChange = () => {
       state.visibleLimit = PAGE_STEP;
       applyFiltersAndRender();
+      const needsScan = el.biasSelect.value !== "all" || el.rsiSelect.value !== "all" || el.emaSelect.value !== "all" || el.spikeOnlyCheck.checked;
+      if (needsScan && getScannedCount() < 30 && !state.isScanning) {
+        scanIndicators(Number(el.scanCountSelect.value) || 60);
+      }
     };
 
     el.searchInput.addEventListener("input", onFilterChange);
+    el.biasSelect.addEventListener("change", onFilterChange);
     el.minVolSelect.addEventListener("change", onFilterChange);
     el.changeSelect.addEventListener("change", onFilterChange);
     el.rsiSelect.addEventListener("change", onFilterChange);
@@ -950,11 +1132,11 @@
     el.tfSelect.addEventListener("change", () => {
       state.timeframe = el.tfSelect.value;
       applyFiltersAndRender();
-      scanIndicators(Number(el.scanCountSelect.value) || 40);
+      scanIndicators(Number(el.scanCountSelect.value) || 60);
     });
 
     el.scanBtn.addEventListener("click", () => {
-      scanIndicators(Number(el.scanCountSelect.value) || 40);
+      scanIndicators(Number(el.scanCountSelect.value) || 60);
     });
 
     el.resetBtn.addEventListener("click", () => {
