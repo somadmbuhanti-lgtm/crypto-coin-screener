@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KriptoScan — Crypto Coin Screener &amp; Technical Scanner</title>
+  <meta
+    name="description"
+    content="Aplikasi screening koin crypto gratis dengan data pasar real-time CoinGecko dan Binance Public Data, indikator teknikal RSI (14), EMA 20/50, MACD, Bollinger Bands, Volume Spike, serta konversi USD/IDR."
+  />
+  <meta property="og:title" content="KriptoScan — Crypto Coin Screener &amp; Technical Scanner" />
+  <meta
+    property="og:description"
+    content="Screen 150+ aset kripto secara real-time dengan filter RSI, EMA, MACD, Volume Spike, strategi preset, grafik candlestick, dan dukungan USD/IDR."
+  />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f14'/%3E%3Cpath d='M7 21l6-7 4 4 8-9' fill='none' stroke='%2310b981' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='9' r='2.5' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M4 17l5.5-6.5 3.5 3.5L20 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="20" cy="6" r="2" fill="var(--accent)" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-name" id="brand-title">KriptoScan</h1>
+          <p class="brand-sub" id="brand-subtitle">Screener Teknikal &amp; Pasar Kripto</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="source-pill" id="source-status-pill" title="Data source status">
+          <span class="status-indicator" id="status-indicator"></span>
+          <span id="source-status-text">—</span>
+          <span class="muted mono" id="source-updated-at"></span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Currency">
+          <button type="button" class="seg-btn active" id="btn-curr-usd" data-curr="USD">USD</button>
+          <button type="button" class="seg-btn" id="btn-curr-idr" data-curr="IDR">IDR</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Language">
+          <button type="button" class="seg-btn active" id="btn-lang-id" data-lang="id">ID</button>
+          <button type="button" class="seg-btn" id="btn-lang-en" data-lang="en">EN</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="Toggle theme" title="Toggle Dark/Light">
+          <svg id="icon-theme-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+
+        <div class="auto-refresh-wrap">
+          <label for="select-auto-refresh" class="sr-only" data-i18n="autoRefresh">Auto refresh</label>
+          <select id="select-auto-refresh" class="compact-select" title="Auto-refresh interval">
+            <option value="0" data-i18n-opt="off">Auto: Off</option>
+            <option value="30000">Auto: 30s</option>
+            <option value="60000" selected>Auto: 60s</option>
+            <option value="300000">Auto: 5m</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btn-refresh">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+          <span data-i18n="refresh">Perbarui</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="global-strip" aria-label="Global Market Summary">
+      <div class="global-strip-inner">
+        <div class="gm-item">
+          <span class="gm-label" data-i18n="globalMcap">Kapitalisasi Global</span>
+          <span class="gm-val mono" id="gm-mcap">—</span>
+        </div>
+        <div class="gm-item">
+          <span class="gm-label" data-i18n="globalVol">Volume 24j</span>
+          <span class="gm-val mono" id="gm-vol">—</span>
+        </div>
+        <div class="gm-item">
+          <span class="gm-label" data-i18n="btcDom">Dominasi BTC</span>
+          <span class="gm-val mono" id="gm-dom">—</span>
+        </div>
+        <div class="gm-item">
+          <span class="gm-label" data-i18n="usdIdr">Kurs USD/IDR</span>
+          <span class="gm-val mono" id="gm-fx">—</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Preset Strategy Ribbon -->
+    <section class="preset-bar" aria-label="Screening Presets">
+      <div class="preset-scroll" id="preset-buttons">
+        <button type="button" class="preset-btn active" data-preset="all" data-i18n="presetAll">Semua Koin</button>
+        <button type="button" class="preset-btn" data-preset="oversold" data-i18n="presetOversold">RSI Oversold (&lt;35)</button>
+        <button type="button" class="preset-btn" data-preset="overbought" data-i18n="presetOverbought">RSI Overbought (&gt;70)</button>
+        <button type="button" class="preset-btn" data-preset="bull_trend" data-i18n="presetBullTrend">Tren Bullish (EMA)</button>
+        <button type="button" class="preset-btn" data-preset="breakout" data-i18n="presetBreakout">Momentum Breakout</button>
+        <button type="button" class="preset-btn" data-preset="high_liq" data-i18n="presetHighLiq">Likuiditas Tinggi</button>
+        <button type="button" class="preset-btn" data-preset="near_ath" data-i18n="presetNearAth">Dekat ATH</button>
+        <button type="button" class="preset-btn" data-preset="deep_discount" data-i18n="presetDiscount">Diskon Dalam (&gt;70% ATH)</button>
+        <button type="button" class="preset-btn" data-preset="watchlist" id="btn-preset-watchlist">
+          <span>★</span>
+          <span data-i18n="presetWatchlist">Watchlist</span>
+          <span class="badge-count" id="watchlist-count">0</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Multi-Parameter Filter Toolbar -->
+    <section class="filter-panel" aria-label="Filters and Tools">
+      <div class="filter-top-row">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="input-search"
+            class="search-input"
+            autocomplete="off"
+            placeholder="Cari simbol atau nama koin (mis. BTC, SOL, SUI)..."
+          />
+          <kbd class="kbd-hint">/</kbd>
+        </div>
+
+        <div class="action-buttons">
+          <button type="button" class="btn btn-accent" id="btn-deep-scan">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span id="deep-scan-label" data-i18n="deepScanBtn">Deep Scan Spot (Binance)</span>
+          </button>
+
+          <button type="button" class="btn btn-secondary" id="btn-compare" disabled>
+            <span data-i18n="compareBtn">Bandingkan</span>
+            <span class="badge-count" id="compare-count">0</span>
+          </button>
+
+          <button type="button" class="btn btn-secondary" id="btn-export-csv">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span data-i18n="exportCsvBtn">Ekspor CSV</span>
+          </button>
+
+          <button type="button" class="btn btn-ghost" id="btn-reset-filters" data-i18n="resetFiltersBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="filter-grid">
+        <div class="filter-field">
+          <label for="filter-mcap" data-i18n="filterMcap">Kapitalisasi</label>
+          <select id="filter-mcap">
+            <option value="all" data-i18n="mcapAll">Semua</option>
+            <option value="mega" data-i18n="mcapMega">Mega (&gt;$10B)</option>
+            <option value="large" data-i18n="mcapLarge">Large ($1B–$10B)</option>
+            <option value="mid" data-i18n="mcapMid">Mid ($100M–$1B)</option>
+            <option value="small" data-i18n="mcapSmall">Small (&lt;$100M)</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-rsi-zone" data-i18n="filterRsi">Zona RSI (14)</label>
+          <select id="filter-rsi-zone">
+            <option value="all" data-i18n="rsiAll">Semua</option>
+            <option value="oversold" data-i18n="rsiOversold">Oversold (&lt;30)</option>
+            <option value="low" data-i18n="rsiLow">Area Bawah (30–45)</option>
+            <option value="neutral" data-i18n="rsiNeutral">Netral (45–60)</option>
+            <option value="strong" data-i18n="rsiStrong">Kuat (60–70)</option>
+            <option value="overbought" data-i18n="rsiOverbought">Overbought (&gt;70)</option>
+          </select>
+        </div>
+
+        <div class="filter-field filter-rsi-custom">
+          <label for="filter-rsi-min">RSI Min / Max</label>
+          <div class="dual-input">
+            <input type="number" id="filter-rsi-min" min="0" max="100" step="1" placeholder="Min" />
+            <span>–</span>
+            <input type="number" id="filter-rsi-max" min="0" max="100" step="1" placeholder="Max" />
+          </div>
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-trend" data-i18n="filterTrend">Sinyal EMA</label>
+          <select id="filter-trend">
+            <option value="all" data-i18n="trendAll">Semua Tren</option>
+            <option value="bull" data-i18n="trendBull">Bullish (Harga &gt; EMA20 &gt; EMA50)</option>
+            <option value="recovery" data-i18n="trendRecovery">Recovery (Harga &gt; EMA20)</option>
+            <option value="bear" data-i18n="trendBear">Bearish (Harga &lt; EMA20 &lt; EMA50)</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-chg24" data-i18n="filterChange24h">Perubahan 24j</label>
+          <select id="filter-chg24">
+            <option value="all" data-i18n="chgAll">Semua</option>
+            <option value="gain3" data-i18n="chgGain3">Naik &gt; +3%</option>
+            <option value="gain10" data-i18n="chgGain10">Lonjakan &gt; +10%</option>
+            <option value="loss3" data-i18n="chgLoss3">Turun &lt; -3%</option>
+            <option value="dip10" data-i18n="chgDip10">Diskon &lt; -10%</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-min-vol" data-i18n="filterMinVol">Min Vol 24j</label>
+          <select id="filter-min-vol">
+            <option value="0" data-i18n="volAll">Semua</option>
+            <option value="1000000">&gt; $1M</option>
+            <option value="10000000">&gt; $10M</option>
+            <option value="50000000">&gt; $50M</option>
+            <option value="250000000">&gt; $250M</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="filter-signal" data-i18n="filterSignal">Rating Skor</label>
+          <select id="filter-signal">
+            <option value="all" data-i18n="sigAll">Semua</option>
+            <option value="strong_buy" data-i18n="sigStrongBuy">Strong Buy (≥75)</option>
+            <option value="buy" data-i18n="sigBuy">Buy (≥60)</option>
+            <option value="neutral" data-i18n="sigNeutral">Netral (42–59)</option>
+            <option value="sell" data-i18n="sigSell">Lemah (&lt;42)</option>
+          </select>
+        </div>
+
+        <div class="filter-field filter-checkbox-wrap">
+          <label class="checkbox-label" for="filter-binance-only">
+            <input type="checkbox" id="filter-binance-only" />
+            <span data-i18n="binanceOnlyLabel">Hanya Pair Binance Spot</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="deep-scan-progress" id="deep-scan-progress" hidden>
+        <div class="progress-track">
+          <div class="progress-fill" id="deep-scan-bar" style="width: 0%"></div>
+        </div>
+        <span class="mono" id="deep-scan-status">0 / 0</span>
+      </div>
+    </section>
+
+    <!-- Summary KPI Strip -->
+    <section class="kpi-strip" aria-label="Screener Summary">
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiMatched">Koin Lolos Filter</span>
+        <div class="kpi-main mono" id="kpi-matched-val">—</div>
+        <span class="kpi-sub" id="kpi-matched-sub">—</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" data-i18n="kpiAvgRsi">Rata-rata RSI (14)</span>
+        <div class="kpi-main mono" id="kpi-avg-rsi-val">—</div>
+        <span class="kpi-sub" id="kpi-avg-rsi-sub">—</span>
+      </div>
+      <button type="button" class="kpi-card kpi-clickable" id="kpi-gainer-card">
+        <span class="kpi-label" data-i18n="kpiTopGainer">Top Gainer 24j</span>
+        <div class="kpi-main mono" id="kpi-gainer-val">—</div>
+        <span class="kpi-sub" id="kpi-gainer-sub">—</span>
+      </button>
+      <button type="button" class="kpi-card kpi-clickable" id="kpi-active-card">
+        <span class="kpi-label" data-i18n="kpiMostActive">Perputaran Tertinggi</span>
+        <div class="kpi-main mono" id="kpi-active-val">—</div>
+        <span class="kpi-sub" id="kpi-active-sub">—</span>
+      </button>
+    </section>
+
+    <!-- Screener Data Table -->
+    <section class="table-section" aria-label="Crypto Screening Table">
+      <div class="table-wrapper">
+        <table class="screener-table" id="screener-table">
+          <thead>
+            <tr>
+              <th class="col-check" aria-label="Select">
+                <span class="sr-only">Select</span>
+              </th>
+              <th class="col-star" aria-label="Watchlist">★</th>
+              <th class="sortable" data-sort="rank"><span data-i18n="thRank">#</span></th>
+              <th class="sortable" data-sort="name"><span data-i18n="thCoin">Koin</span></th>
+              <th class="sortable num" data-sort="price"><span data-i18n="thPrice">Harga</span></th>
+              <th class="sortable num" data-sort="change1h"><span data-i18n="th1h">1j %</span></th>
+              <th class="sortable num" data-sort="change24h"><span data-i18n="th24h">24j %</span></th>
+              <th class="sortable num" data-sort="change7d"><span data-i18n="th7d">7h %</span></th>
+              <th class="sortable" data-sort="rangePos24h"><span data-i18n="thRange24h">Rentang 24j</span></th>
+              <th class="sortable num" data-sort="marketCap"><span data-i18n="thMcap">Kapitalisasi</span></th>
+              <th class="sortable num" data-sort="volume24h"><span data-i18n="thVol">Volume 24j</span></th>
+              <th class="sortable num" data-sort="rsi14"><span data-i18n="thRsi">RSI (14)</span></th>
+              <th class="sortable" data-sort="trend"><span data-i18n="thTrend">Tren / Sinyal</span></th>
+              <th data-i18n="thSparkline">Grafik 7h</th>
+              <th class="sortable num" data-sort="score"><span data-i18n="thScore">Skor</span></th>
+            </tr>
+          </thead>
+          <tbody id="screener-tbody">
+            <tr>
+              <td colspan="15" class="loading-cell">
+                <div class="spinner"></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <p class="empty-title" data-i18n="noResultsTitle">Tidak ada koin yang cocok dengan filter Anda</p>
+        <p class="empty-desc" data-i18n="noResultsDesc">Coba longgarkan batas RSI, volume, atau reset semua filter.</p>
+        <button type="button" class="btn btn-secondary" id="btn-empty-reset" data-i18n="resetFiltersBtn">Reset</button>
+      </div>
+
+      <div class="table-footer">
+        <div class="pagination-info mono" id="pagination-info">—</div>
+        <div class="pagination-controls">
+          <label class="rows-label">
+            <span data-i18n="rowsPerPage">Baris</span>
+            <select id="select-page-size" class="compact-select">
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+              <option value="150">150</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-prev-page" disabled>←</button>
+          <span class="mono page-indicator" id="page-indicator">1 / 1</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-next-page" disabled>→</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <p data-i18n="footerNote">Sumber data publik gratis dari CoinGecko &amp; Binance Public Data. Tidak memerlukan API Key.</p>
+      <p class="muted" data-i18n="disclaimerText">Catatan: Alat ini ditujukan untuk edukasi dan screening data pasar secara objektif, bukan saran finansial (DYOR).</p>
+    </footer>
+  </main>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Coin Technical Detail Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="detail-drawer" id="detail-drawer" aria-hidden="true" aria-labelledby="drawer-coin-name">
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <img id="drawer-coin-img" class="coin-logo-lg" src="" alt="" hidden />
+        <div id="drawer-coin-fallback" class="coin-avatar-lg"></div>
+        <div>
+          <div class="drawer-name-row">
+            <h2 id="drawer-coin-name">—</h2>
+            <span class="symbol-pill" id="drawer-coin-symbol">—</span>
+            <span class="rank-pill mono" id="drawer-coin-rank">#—</span>
+          </div>
+          <div class="drawer-sub-links">
+            <span class="binance-badge" id="drawer-binance-pair" hidden></span>
+            <a id="drawer-cg-link" href="#" target="_blank" rel="noopener noreferrer">CoinGecko ↗</a>
+            <a id="drawer-tv-link" href="#" target="_blank" rel="noopener noreferrer">TradingView ↗</a>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-header-actions">
+        <button type="button" class="icon-btn" id="drawer-star-btn" aria-label="Toggle watchlist">★</button>
+        <button type="button" class="icon-btn" id="drawer-close-btn" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-price-strip">
+        <div>
+          <span class="metric-label" data-i18n="drawerPriceUsd">Harga USD</span>
+          <div class="drawer-big-price mono" id="drawer-price-main">—</div>
+        </div>
+        <div>
+          <span class="metric-label" data-i18n="drawerPriceIdr">Estimasi IDR</span>
+          <div class="drawer-sub-price mono" id="drawer-price-idr">—</div>
+        </div>
+        <div>
+          <span class="metric-label" data-i18n="drawerRange24h">Low / High 24j</span>
+          <div class="drawer-sub-price mono" id="drawer-range-24h">—</div>
+        </div>
+        <div>
+          <span class="metric-label" data-i18n="thScore">Skor</span>
+          <div id="drawer-score-badge">—</div>
+        </div>
+      </div>
+
+      <!-- Chart Toolbar & Canvas -->
+      <div class="chart-card">
+        <div class="chart-toolbar">
+          <div class="segmented" id="chart-tf-group">
+            <button type="button" class="seg-btn" data-tf="15m">15m</button>
+            <button type="button" class="seg-btn active" data-tf="1h">1H</button>
+            <button type="button" class="seg-btn" data-tf="4h">4H</button>
+            <button type="button" class="seg-btn" data-tf="1d">1D</button>
+          </div>
+
+          <div class="chart-right-tools">
+            <div class="segmented" id="chart-mode-group">
+              <button type="button" class="seg-btn active" data-mode="candle" data-i18n="chartModeCandle">Candlestick</button>
+              <button type="button" class="seg-btn" data-mode="line" data-i18n="chartModeLine">Garis</button>
+            </div>
+            <label class="checkbox-label compact-check">
+              <input type="checkbox" id="chart-toggle-bb" />
+              <span data-i18n="chartShowBb">Bollinger Bands</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="chart-legend-row">
+          <span class="legend-dot" style="--dot:#38bdf8">EMA 20</span>
+          <span class="legend-dot" style="--dot:#f59e0b">EMA 50</span>
+          <span class="muted chart-src-note" id="chart-source-note">—</span>
+        </div>
+
+        <div class="chart-canvas-wrap">
+          <canvas id="detail-chart-canvas"></canvas>
+          <div class="chart-tooltip" id="detail-chart-tooltip" hidden></div>
+        </div>
+      </div>
+
+      <!-- Screening Reasons -->
+      <div class="analysis-block">
+        <h3 data-i18n="reasonsTitle">Ringkasan Sinyal Screening</h3>
+        <ul class="reasons-list" id="drawer-reasons-list"></ul>
+      </div>
+
+      <!-- Technical Grid -->
+      <div class="analysis-block">
+        <h3 data-i18n="techPanelTitle">Analisis Teknikal &amp; Momentum</h3>
+        <div class="metrics-grid" id="drawer-tech-grid"></div>
+      </div>
+
+      <!-- Fundamentals Grid -->
+      <div class="analysis-block">
+        <h3 data-i18n="fundPanelTitle">Fundamental &amp; Suplai</h3>
+        <div class="metrics-grid" id="drawer-fund-grid"></div>
+      </div>
+
+      <p class="muted disclaimer-box" data-i18n="disclaimerText">
+        Catatan: Alat ini ditujukan untuk edukasi dan screening data pasar secara objektif, bukan saran finansial (DYOR).
+      </p>
+    </div>
+  </aside>
+
+  <!-- Compare Modal -->
+  <div class="modal-backdrop" id="compare-backdrop" hidden>
+    <div class="compare-modal" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title">
+      <div class="modal-header">
+        <h2 id="compare-modal-title" data-i18n="compareTitle">Perbandingan Koin Terpilih</h2>
+        <div class="modal-header-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-compare-clear" data-i18n="clearSelection">Bersihkan Pilihan</button>
+          <button type="button" class="icon-btn" id="btn-compare-close" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <h3 class="compare-chart-heading" data-i18n="compareChartTitle">Perbandingan Kinerja 7 Hari (Ternormalisasi %)</h3>
+        <div class="compare-canvas-wrap">
+          <canvas id="compare-chart-canvas"></canvas>
+        </div>
+        <div class="compare-table-wrap">
+          <table class="compare-table" id="compare-table"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
